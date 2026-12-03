@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { HELPERS_GLSL, INLINE_GLSL, PASS_GLSL, glslLiteral } from "../src/glsl";
 import { B3, DETAIL_CLAMP, EPSILON, REFERENCE_EDGE, SCALES, TOTAL_CLAMP } from "../src/model";
-import { KEY, SCALE_KEYS, STAGE_ID } from "../src/params";
+import { KEY, SCALE_KEYS, STAGE_ID, allKeys } from "../src/params";
 import { allStages, pyramidPass, pyramidStage } from "../src/stage";
 import { fetchBudget, inlineFetches } from "./support/fetch-budget";
 
@@ -27,6 +27,10 @@ describe("pyramidStage", () => {
 
   it("runs again inside masks", () => {
     expect(stage.mask).toEqual({ maskable: true });
+  });
+
+  it("is dormant while the gate is off, where the inline leaves lin alone", () => {
+    expect(stage.dormantWhen).toEqual({ on: 0 });
   });
 
   it("is one scene-linear stage before the colour ports, in presets, with one eight-draw pass", () => {
@@ -54,6 +58,14 @@ describe("pyramidStage", () => {
     expect(byKey.noiseFloor.range).toEqual({ min: 0, max: 5, step: 0.01 });
     expect(stage.uniforms.map((u) => [u.key, u.glslType, u.default])).toEqual([["on", "float", 0]]);
     expect(Object.values(KEY).map((k) => k.slice(STAGE_ID.length + 1))).toEqual(["halo", "noiseFloor", "on"]);
+  });
+
+  // Core builds a stage's preset row from its uniforms and dataKeys only, so a
+  // key that is only a pass uniform would be left out of every saved preset.
+  it("lists the pass keys as dataKeys, so a preset carries every key the bag holds", () => {
+    expect(stage.dataKeys).toEqual([...SCALE_KEYS, "halo", "noiseFloor"]);
+    const carried = [...stage.uniforms.map((u) => u.key), ...(stage.dataKeys ?? [])].map((k) => `${STAGE_ID}.${k}`);
+    expect(carried.sort()).toEqual(allKeys().sort());
   });
 
   it("formats the GLSL from the model's constants", () => {

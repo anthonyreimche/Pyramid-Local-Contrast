@@ -3,10 +3,10 @@
 A [SafeLight](https://github.com/anthonyreimche/SafeLight) extension for local
 contrast by detail scale. The image's luminance is split into eight scales —
 scale 1 the finest texture, scale 8 the broadest local tone, each twice the
-size of the last, like the layers of GIMP's wavelet decompose — and every scale
-has one slider: up boosts that size of detail, down smooths it away. The
-change is a single multiplier on each pixel's RGB, so colour ratios are kept
-and the effect does not move with exposure.
+size of the last — and every scale has one slider: up boosts that size of
+detail, down smooths it away. The change is a single multiplier on each
+pixel's RGB, so colour ratios are kept and the effect does not move with
+exposure.
 
 ## What it does
 
@@ -100,7 +100,7 @@ with its dev dependencies installed.
 Install from the SafeLight **Extensions** window, or load this folder via
 Developer Tools ▸ Extensions during development. A **Pyramid Local Contrast**
 panel appears in Develop (right dock). Build from source with `npm install &&
-npm run build` (outputs `dist/index.js`). Needs SafeLight 3.1.0 or later.
+npm run build` (outputs `dist/index.js`). Needs SafeLight 3.2.9 or later.
 
 ## Licence & credits
 
@@ -110,4 +110,5 @@ Bijaoui's *à trous* algorithm), bilateral range weighting (Tomasi & Manduchi,
 1998), and the scene-referred idea of editing local contrast in log luminance
 and applying it as a chroma-preserving multiplier, which darktable's 2026
 *contrast & texture* module and the discussion around it made a convincing case
-for. No code from those projects is used.
+for. The scale ladder reads like the layers of GIMP's wavelet decompose. No
+code from those projects is used.

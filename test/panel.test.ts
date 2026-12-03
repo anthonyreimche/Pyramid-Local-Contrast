@@ -5,11 +5,11 @@
 
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PARAMS, type Params } from "../src/model";
-import { HINT, OPTION_SLIDERS, PyramidPanel, SCALE_SLIDERS } from "../src/Panel";
+import { OPTION_SLIDERS, PyramidPanel, SCALE_SLIDERS } from "../src/Panel";
 import { KEY, deriveAll, readParams, scaleKey } from "../src/params";
 import { initRuntime } from "../src/runtime";
-import type { DevelopStoreState, ParamScope, SafelightAPI, SliderProps } from "../src/safelight";
-import { fakeStore } from "./support/fake-store";
+import type { ParamScope, SafelightAPI, SliderProps } from "../src/safelight";
+import { type DevelopSlice, fakeStore } from "./support/fake-store";
 
 describe("slider table", () => {
   it("lists the eight scales, finest first, on the scale range", () => {
@@ -44,10 +44,19 @@ describe("slider table", () => {
     expect(OPTION_SLIDERS[0].commitLabel).toBe("halo control");
   });
 
-  it("explains the ladder in one line", () => {
-    expect(HINT).toBe(
-      "Scale 1 is the finest texture, scale 8 the broadest local tone; each scale is twice the size of the last. Up boosts, down smooths.",
-    );
+  it("explains the ladder in each scale's tooltip, finest and broadest named at the ends", () => {
+    const ladder = "Each scale is twice the size of the last. Up boosts, down smooths.";
+    expect(SCALE_SLIDERS.map((s) => s.tip)).toEqual([
+      `The finest texture. ${ladder}`,
+      ladder,
+      ladder,
+      ladder,
+      ladder,
+      ladder,
+      ladder,
+      `The broadest local tone. ${ladder}`,
+    ]);
+    expect(OPTION_SLIDERS.map((s) => s.tip)).toEqual([undefined, undefined]);
   });
 });
 
@@ -71,7 +80,7 @@ function sliderProps(node: unknown): SliderProps[] {
  *  given; `sliders()` renders it again and hands back each Slider's props. */
 function panelRig(photoBag: Record<string, unknown> = {}, maskBag?: Record<string, unknown>) {
   const commits: string[] = [];
-  const photo = fakeStore<DevelopStoreState>({
+  const photo = fakeStore<DevelopSlice>({
     photoId: "p1",
     paramBag: photoBag,
     setDynParams: (patch) => photo.setState((s) => ({ paramBag: { ...s.paramBag, ...patch } })),
@@ -100,13 +109,23 @@ function panelRig(photoBag: Record<string, unknown> = {}, maskBag?: Record<strin
   initRuntime({
     react: { createElement },
     components: { Slider },
-    ui: { Stack, tokens: { textMuted: "grey" } },
+    ui: { Stack },
     stores: { useDevelopStore: photo },
     develop: { useParamScope: () => (maskBag === undefined ? photoScope : maskScope) },
   } as unknown as SafelightAPI);
   const sliders = () => sliderProps(PyramidPanel());
   const slider = (label: string) => sliders().find((s) => s.label === label)!;
-  return { photo, mask, commits, sliders, slider };
+  return { photo, mask, commits, sliders, slider, render: () => asElement(PyramidPanel()) };
+}
+
+function asElement(node: unknown): Element {
+  return node as Element;
+}
+
+function descendants(node: unknown): Element[] {
+  if (!node || typeof node !== "object") return [];
+  const el = node as Element;
+  return [el, ...el.children.flatMap(descendants)];
 }
 
 const withScale = (k: number, value: number, p: Params = DEFAULT_PARAMS): Params => ({
@@ -115,6 +134,39 @@ const withScale = (k: number, value: number, p: Params = DEFAULT_PARAMS): Params
 });
 
 describe("PyramidPanel in the dock", () => {
+  it("adds no text of its own: the slider groups sit in two Stacks and the ladder is in tooltips", () => {
+    const rig = panelRig();
+    const root = rig.render();
+    expect(root.type).toBe(Stack);
+    expect(root.children.map(asElement).map((c) => [c.type, c.props.key, c.props.gap])).toEqual([
+      [Stack, "scales", 2],
+      [Stack, "options", 2],
+    ]);
+    expect(descendants(root).some((el) => typeof el.type === "string")).toBe(false);
+  });
+
+  it("insets its body 12px, as the core panels in the dock do", () => {
+    expect(panelRig().render().props.style).toEqual({ padding: 12 });
+  });
+
+  it("puts each scale's tip on its Slider's own title, with no wrapper, and leaves the options untitled", () => {
+    const [scales, options] = panelRig().render().children.map(asElement);
+    expect(scales.children.map(asElement).map((c) => [c.type, c.props.key, c.props.title])).toEqual(
+      SCALE_SLIDERS.map((s) => [Slider, s.label, s.tip]),
+    );
+    expect(options.children.map(asElement).map((c) => [c.type, c.props.title])).toEqual([
+      [Slider, undefined],
+      [Slider, undefined],
+    ]);
+  });
+
+  it("shows a bag value snapped to the slider's step", () => {
+    const rig = panelRig({ [KEY.noiseFloor]: 0.0938, [scaleKey(0)]: 12.5, [scaleKey(1)]: -12.4 });
+    expect(rig.slider("Noise floor").value).toBe(0.09);
+    expect(rig.slider("Scale 1").value).toBe(13);
+    expect(rig.slider("Scale 2").value).toBe(-12);
+  });
+
   it("writes a slider to the photo's bag with its gate and commits under its label", () => {
     const rig = panelRig();
     const scale3 = rig.slider("Scale 3");
@@ -136,6 +188,10 @@ describe("PyramidPanel in a mask", () => {
     expect(rig.sliders().map((s) => s.label)).toEqual([...SCALE_SLIDERS, ...OPTION_SLIDERS].map((s) => s.label));
     expect(rig.slider("Scale 3").value).toBe(-40);
     expect(rig.slider("Halo control").value).toBe(-30);
+  });
+
+  it("adds no inset of its own, so its rows line up with the mask card's other sections", () => {
+    expect(panelRig({}, {}).render().props.style).toBeUndefined();
   });
 
   it("writes a slider to the mask with its gate, leaves the photo's bag alone, and commits once", () => {
