@@ -60,12 +60,12 @@ describe("pyramidStage", () => {
     expect(Object.values(KEY).map((k) => k.slice(STAGE_ID.length + 1))).toEqual(["halo", "noiseFloor", "on"]);
   });
 
-  // Core builds a stage's preset row from its uniforms and dataKeys only, so a
-  // key that is only a pass uniform would be left out of every saved preset.
-  it("lists the pass keys as dataKeys, so a preset carries every key the bag holds", () => {
-    expect(stage.dataKeys).toEqual([...SCALE_KEYS, "halo", "noiseFloor"]);
-    const carried = [...stage.uniforms.map((u) => u.key), ...(stage.dataKeys ?? [])].map((k) => `${STAGE_ID}.${k}`);
-    expect(carried.sort()).toEqual(allKeys().sort());
+  // From 3.2.9 core describes a pass's uniforms as params, so Save Preset
+  // carries them and Reset knows their defaults without dataKeys.
+  it("declares every key the bag holds as a uniform, inline or on the pass, and no dataKeys", () => {
+    expect(stage.dataKeys).toBeUndefined();
+    const declared = [...stage.uniforms, ...(pass.uniforms ?? [])].map((u) => `${STAGE_ID}.${u.key}`);
+    expect(declared.sort()).toEqual(allKeys().sort());
   });
 
   it("formats the GLSL from the model's constants", () => {

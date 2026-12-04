@@ -254,7 +254,6 @@ function L() {
 			default: 0
 		}],
 		passes: [I()],
-		dataKeys: F().map((e) => e.key),
 		dormantWhen: { on: 0 },
 		presetScope: "global",
 		mask: { maskable: !0 }

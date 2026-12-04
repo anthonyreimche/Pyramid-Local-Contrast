@@ -37,9 +37,6 @@ export function pyramidStage(): ProcessingStageContribution {
     glsl: INLINE_GLSL,
     uniforms: [{ key: "on", glslType: "float", default: 0 }],
     passes: [pyramidPass()],
-    // Core builds preset descriptors from stage uniforms only; without these a
-    // preset would carry the gate and none of the settings.
-    dataKeys: passUniforms().map((u) => u.key),
     // The inline touches lin only when on > 0.5, so on = 0 is exact identity
     // whatever the scales or the pass result hold.
     dormantWhen: { on: 0 },
