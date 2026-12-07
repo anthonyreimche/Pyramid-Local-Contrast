@@ -17,7 +17,7 @@ let unsubscribe: (() => void) | null = null;
 function reset(): void {
   const dev = api().stores.useDevelopStore.getState();
   dev.setDynParams(resetPatch());
-  void dev.commitEdit("Pyramid Local Contrast reset");
+  void dev.commitEdit("Pyramid Local Contrast reset", { detail: "All settings" });
 }
 
 export function activate(host: SafelightAPI): void {

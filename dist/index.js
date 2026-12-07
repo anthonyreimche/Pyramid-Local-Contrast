@@ -251,9 +251,11 @@ function L() {
 		uniforms: [{
 			key: "on",
 			glslType: "float",
-			default: 0
+			default: 0,
+			computed: !0
 		}],
 		passes: [I()],
+		computeUniforms: ({ paramBag: e }) => ({ on: g(h(e))[u.on] }),
 		dormantWhen: { on: 0 },
 		presetScope: "global",
 		mask: { maskable: !0 }
@@ -267,7 +269,7 @@ function R() {
 var z = `${a}.panel`, B = null;
 function V() {
 	let e = x().stores.useDevelopStore.getState();
-	e.setDynParams(_()), e.commitEdit("Pyramid Local Contrast reset");
+	e.setDynParams(_()), e.commitEdit("Pyramid Local Contrast reset", { detail: "All settings" });
 }
 function H(e) {
 	b(e);

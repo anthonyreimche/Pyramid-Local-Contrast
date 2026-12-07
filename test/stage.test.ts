@@ -7,7 +7,8 @@
 import { describe, expect, it } from "vitest";
 import { HELPERS_GLSL, INLINE_GLSL, PASS_GLSL, glslLiteral } from "../src/glsl";
 import { B3, DETAIL_CLAMP, EPSILON, REFERENCE_EDGE, SCALES, TOTAL_CLAMP } from "../src/model";
-import { KEY, SCALE_KEYS, STAGE_ID, allKeys } from "../src/params";
+import { KEY, SCALE_KEYS, STAGE_ID, allKeys, deriveAll, readParams, scaleKey } from "../src/params";
+import type { ComputeUniformsInput } from "../src/safelight";
 import { allStages, pyramidPass, pyramidStage } from "../src/stage";
 import { fetchBudget, inlineFetches } from "./support/fetch-budget";
 
@@ -31,6 +32,20 @@ describe("pyramidStage", () => {
 
   it("is dormant while the gate is off, where the inline leaves lin alone", () => {
     expect(stage.dormantWhen).toEqual({ on: 0 });
+  });
+
+  it("keeps the gate out of History: it is worked out from the scales, never a setting", () => {
+    expect(pyramidStage().uniforms.find((u) => u.key === "on")).toMatchObject({ computed: true });
+  });
+
+  it("works the gate out for a photo never opened in Develop, as the panel writes it", () => {
+    const stage = pyramidStage();
+    const run = (bag: Record<string, unknown>) => stage.computeUniforms?.({ paramBag: bag } as unknown as ComputeUniformsInput);
+    const moved = { [scaleKey(2)]: 30 };
+    expect(run(moved)).toEqual({ on: deriveAll(readParams(moved))[KEY.on] });
+    expect(run(moved)).toEqual({ on: 1 });
+    expect(run({})).toEqual({ on: 0 });
+    expect(run({ [KEY.on]: 1 })).toEqual({ on: 0 });
   });
 
   it("is one scene-linear stage before the colour ports, in presets, with one eight-draw pass", () => {

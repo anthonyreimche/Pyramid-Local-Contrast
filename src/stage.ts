@@ -5,7 +5,7 @@
 
 import { HELPERS_GLSL, INLINE_GLSL, PASS_GLSL } from "./glsl";
 import { SCALES } from "./model";
-import { RANGE, SCALE_KEYS, STAGE_ID } from "./params";
+import { KEY, RANGE, SCALE_KEYS, STAGE_ID, deriveAll, readParams } from "./params";
 import type { ProcessingStageContribution, StagePass, UniformDeclaration } from "./safelight";
 
 function passUniforms(): UniformDeclaration[] {
@@ -35,8 +35,9 @@ export function pyramidStage(): ProcessingStageContribution {
     phase: "scene-linear",
     priority: 60,
     glsl: INLINE_GLSL,
-    uniforms: [{ key: "on", glslType: "float", default: 0 }],
+    uniforms: [{ key: "on", glslType: "float", default: 0, computed: true }],
     passes: [pyramidPass()],
+    computeUniforms: ({ paramBag }) => ({ on: deriveAll(readParams(paramBag))[KEY.on] }),
     // The inline touches lin only when on > 0.5, so on = 0 is exact identity
     // whatever the scales or the pass result hold.
     dormantWhen: { on: 0 },

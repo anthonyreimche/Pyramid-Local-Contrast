@@ -100,7 +100,7 @@ with its dev dependencies installed.
 Install from the SafeLight **Extensions** window, or load this folder via
 Developer Tools ▸ Extensions during development. A **Pyramid Local Contrast**
 panel appears in Develop (right dock). Build from source with `npm install &&
-npm run build` (outputs `dist/index.js`). Needs SafeLight 3.2.9 or later.
+npm run build` (outputs `dist/index.js`). Needs SafeLight 3.2.10 or later.
 
 ## Licence & credits
 
