@@ -10,8 +10,12 @@ import { DEFAULT_PARAMS, SCALES, type Params } from "./model";
 import { RANGE, deriveAll, readParams } from "./params";
 import { api, h } from "./runtime";
 
+type Translate = (key: string, values?: Readonly<Record<string, string | number>>) => string;
+
 export interface SliderSpec {
+  /** The English label: the slider's key, and the message its shown label comes from. */
   label: string;
+  shownLabel(t: Translate): string;
   min: number;
   max: number;
   step: number;
@@ -31,6 +35,7 @@ function scaleTip(k: number): string {
 
 export const SCALE_SLIDERS: readonly SliderSpec[] = Array.from({ length: SCALES }, (_, k) => ({
   label: `Scale ${k + 1}`,
+  shownLabel: (t) => t("Scale {n}", { n: k + 1 }),
   ...RANGE.scale,
   tip: scaleTip(k),
   read: (p) => p.scales[k],
@@ -41,6 +46,7 @@ export const SCALE_SLIDERS: readonly SliderSpec[] = Array.from({ length: SCALES 
 export const OPTION_SLIDERS: readonly SliderSpec[] = [
   {
     label: "Halo control",
+    shownLabel: (t) => t("Halo control"),
     ...RANGE.halo,
     read: (p) => p.halo,
     write: (p, halo) => ({ ...p, halo }),
@@ -48,6 +54,7 @@ export const OPTION_SLIDERS: readonly SliderSpec[] = [
   },
   {
     label: "Noise floor",
+    shownLabel: (t) => t("Noise floor"),
     ...RANGE.noiseFloor,
     read: (p) => p.noiseFloor,
     write: (p, noiseFloor) => ({ ...p, noiseFloor }),
@@ -67,6 +74,7 @@ export function PyramidPanel() {
   const { Slider } = api().components;
   const { Stack } = api().ui;
   const scope = api().develop.useParamScope();
+  const t = api().i18n.useT();
   const p = readParams(scope.getParams());
 
   const live = (): Params => readParams(scope.getParams());
@@ -76,14 +84,15 @@ export function PyramidPanel() {
   const slider = (spec: SliderSpec) =>
     h(Slider, {
       key: spec.label,
-      label: spec.label,
-      title: spec.tip,
+      label: spec.shownLabel(t),
+      title: spec.tip === undefined ? undefined : t(spec.tip),
       value: snap(spec.read(p), spec.step),
       min: spec.min,
       max: spec.max,
       step: spec.step,
       defaultValue: spec.read(DEFAULT_PARAMS),
       onChange: (v: number) => apply(spec.write(live(), v)),
+      // Undo's step names are stored with the edit, so they stay English.
       onCommit: () => commit(spec.commitLabel),
     });
 

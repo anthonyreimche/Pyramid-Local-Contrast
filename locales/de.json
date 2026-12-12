@@ -1,0 +1,9 @@
+{
+  "Pyramid Local Contrast": "Pyramidaler lokaler Kontrast",
+  "Scale {n}": "Stufe {n}",
+  "The finest texture. Each scale is twice the size of the last. Up boosts, down smooths.": "Die feinste Textur. Jede Stufe ist doppelt so groß wie die vorherige. Höhere Werte verstärken, niedrigere glätten.",
+  "Each scale is twice the size of the last. Up boosts, down smooths.": "Jede Stufe ist doppelt so groß wie die vorherige. Höhere Werte verstärken, niedrigere glätten.",
+  "The broadest local tone. Each scale is twice the size of the last. Up boosts, down smooths.": "Die großflächigsten lokalen Tonwerte. Jede Stufe ist doppelt so groß wie die vorherige. Höhere Werte verstärken, niedrigere glätten.",
+  "Halo control": "Halo-Kontrolle",
+  "Noise floor": "Rauschuntergrenze"
+}

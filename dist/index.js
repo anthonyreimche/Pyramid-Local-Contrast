@@ -104,6 +104,7 @@ function w(e) {
 }
 var T = Array.from({ length: 8 }, (e, t) => ({
 	label: `Scale ${t + 1}`,
+	shownLabel: (e) => e("Scale {n}", { n: t + 1 }),
 	...f.scale,
 	tip: w(t),
 	read: (e) => e.scales[t],
@@ -114,6 +115,7 @@ var T = Array.from({ length: 8 }, (e, t) => ({
 	commitLabel: `scale ${t + 1}`
 })), E = [{
 	label: "Halo control",
+	shownLabel: (e) => e("Halo control"),
 	...f.halo,
 	read: (e) => e.halo,
 	write: (e, t) => ({
@@ -123,6 +125,7 @@ var T = Array.from({ length: 8 }, (e, t) => ({
 	commitLabel: "halo control"
 }, {
 	label: "Noise floor",
+	shownLabel: (e) => e("Noise floor"),
 	...f.noiseFloor,
 	read: (e) => e.noiseFloor,
 	write: (e, t) => ({
@@ -136,17 +139,17 @@ function D(e, t) {
 	return Number((Math.round(e / t) * t).toFixed(n));
 }
 function O() {
-	let { Slider: e } = x().components, { Stack: t } = x().ui, n = x().develop.useParamScope(), i = h(n.getParams()), a = () => h(n.getParams()), o = (e) => n.setParams(g(e)), s = (e) => n.commit(`Pyramid Local Contrast ${e}`), c = (t) => S(e, {
+	let { Slider: e } = x().components, { Stack: t } = x().ui, n = x().develop.useParamScope(), i = x().i18n.useT(), a = h(n.getParams()), o = () => h(n.getParams()), s = (e) => n.setParams(g(e)), c = (e) => n.commit(`Pyramid Local Contrast ${e}`), l = (t) => S(e, {
 		key: t.label,
-		label: t.label,
-		title: t.tip,
-		value: D(t.read(i), t.step),
+		label: t.shownLabel(i),
+		title: t.tip === void 0 ? void 0 : i(t.tip),
+		value: D(t.read(a), t.step),
 		min: t.min,
 		max: t.max,
 		step: t.step,
 		defaultValue: t.read(r),
-		onChange: (e) => o(t.write(a(), e)),
-		onCommit: () => s(t.commitLabel)
+		onChange: (e) => s(t.write(o(), e)),
+		onCommit: () => c(t.commitLabel)
 	});
 	return S(t, {
 		gap: 6,
@@ -154,10 +157,10 @@ function O() {
 	}, S(t, {
 		key: "scales",
 		gap: 2
-	}, ...T.map(c)), S(t, {
+	}, ...T.map(l)), S(t, {
 		key: "options",
 		gap: 2
-	}, ...E.map(c)));
+	}, ...E.map(l)));
 }
 //#endregion
 //#region src/glsl.ts

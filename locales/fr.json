@@ -1,0 +1,9 @@
+{
+  "Pyramid Local Contrast": "Contraste local pyramidal",
+  "Scale {n}": "Échelle {n}",
+  "The finest texture. Each scale is twice the size of the last. Up boosts, down smooths.": "La texture la plus fine. Chaque échelle est deux fois plus grande que la précédente. Monter renforce, descendre lisse.",
+  "Each scale is twice the size of the last. Up boosts, down smooths.": "Chaque échelle est deux fois plus grande que la précédente. Monter renforce, descendre lisse.",
+  "The broadest local tone. Each scale is twice the size of the last. Up boosts, down smooths.": "Les tonalités locales les plus étendues. Chaque échelle est deux fois plus grande que la précédente. Monter renforce, descendre lisse.",
+  "Halo control": "Contrôle des halos",
+  "Noise floor": "Plancher de bruit"
+}

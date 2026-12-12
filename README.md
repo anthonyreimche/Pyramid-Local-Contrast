@@ -37,6 +37,10 @@ the image (scale 1 is one pixel at a 2560-px preview), not to the render's
 texels. Until a scale leaves zero the stage is a bit-exact no-op and costs
 nothing.
 
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the panel follows Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Undo's step names stay in English, because they are saved with the edit.
+
 ## The math
 
 - **Luminance** is the power norm `sqrt((R² + G² + B²) / 3)` — the value for

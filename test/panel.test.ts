@@ -9,6 +9,7 @@ import { OPTION_SLIDERS, PyramidPanel, SCALE_SLIDERS } from "../src/Panel";
 import { KEY, deriveAll, readParams, scaleKey } from "../src/params";
 import { initRuntime } from "../src/runtime";
 import type { ParamScope, SafelightAPI, SliderProps } from "../src/safelight";
+import { fakeI18n } from "./support/fake-i18n";
 import { type DevelopSlice, fakeStore } from "./support/fake-store";
 
 describe("slider table", () => {
@@ -112,6 +113,7 @@ function panelRig(photoBag: Record<string, unknown> = {}, maskBag?: Record<strin
     ui: { Stack },
     stores: { useDevelopStore: photo },
     develop: { useParamScope: () => (maskBag === undefined ? photoScope : maskScope) },
+    i18n: fakeI18n().i18n,
   } as unknown as SafelightAPI);
   const sliders = () => sliderProps(PyramidPanel());
   const slider = (label: string) => sliders().find((s) => s.label === label)!;

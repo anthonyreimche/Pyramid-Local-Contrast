@@ -1,0 +1,9 @@
+{
+  "Pyramid Local Contrast": "金字塔局部对比度",
+  "Scale {n}": "尺度 {n}",
+  "The finest texture. Each scale is twice the size of the last. Up boosts, down smooths.": "最精细的纹理。每个尺度都是上一个的两倍大。向上增强，向下平滑。",
+  "Each scale is twice the size of the last. Up boosts, down smooths.": "每个尺度都是上一个的两倍大。向上增强，向下平滑。",
+  "The broadest local tone. Each scale is twice the size of the last. Up boosts, down smooths.": "最宽广的局部色调。每个尺度都是上一个的两倍大。向上增强，向下平滑。",
+  "Halo control": "光晕控制",
+  "Noise floor": "噪点下限"
+}
